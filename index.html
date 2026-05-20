@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORMA — Webový Design Studio Praha</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=Cinzel:wght@400;600;900&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+.lenis.lenis-smooth{scroll-behavior:auto}
+:root{
+  --ink:#060408;--deep:#0d0710;
+  --c:#6366f1;--r:#4f46e5;--s:#818cf8;
+  --g:#06b6d4;--g2:#67e8f9;
+  --p:#f0e6d2;--a:#6366a0;
+  --b:rgba(99,102,241,.15);
+}
+body{background:var(--ink);color:var(--p);font-family:'Outfit',sans-serif;overflow-x:hidden}
+::selection{background:var(--c);color:var(--p)}
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-thumb{background:var(--c)}
+img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ═══════════════════════════════════════
+   INTRO — first visible section at top
+═══════════════════════════════════════ */
+#intro-section{
+  position:relative;
+  height:100vh;min-height:600px;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* background photo */
+.is-bg{
+  position:absolute;inset:-6%;width:112%;height:112%;
+  will-change:transform;transform:translate3d(0,0,0);
+}
+.is-bg img{width:100%;height:100%;object-fit:cover}
+.is-ov1{position:absolute;inset:0;background:rgba(4,2,6,.72);z-index:1}
+.is-ov2{position:absolute;inset:0;z-index:1;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(90,0,0,.38),transparent)}
+.is-pattern{position:absolute;inset:0;z-index:1;opacity:.045;
+  background-image:
+    repeating-linear-gradient(45deg,var(--c) 0,var(--c) 1px,transparent 0,transparent 18px),
+    repeating-linear-gradient(-45deg,var(--c) 0,var(--c) 1px,transparent 0,transparent 18px)}
+
+/* Canvases inside intro */
+#moon-cv-intro,#sakura-intro{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+#moon-cv-intro{z-index:2}
+#sakura-intro{z-index:3}
+
+/* Torii gate */
+.is-torii{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  z-index:3;width:min(520px,72vw);opacity:.2;
+  will-change:transform;
+}
+.t-stroke{fill:none;stroke:var(--c);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2000;stroke-dashoffset:2000}
+
+/* Vertical kana */
+.is-vl,.is-vr{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:'Noto Serif JP',serif;font-weight:200;font-size:.72rem;
+  letter-spacing:.55em;color:rgba(201,168,76,.22);writing-mode:vertical-rl;
+  line-height:1;z-index:4;pointer-events:none;
+}
+.is-vl{left:36px}
+.is-vr{right:36px}
+
+/* Main content center */
+.is-content{
+  position:relative;z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  text-align:center;
+}
+
+/* ── Blade SVG ── */
+.is-blade-wrap{width:min(480px,78vw);height:22px;margin-bottom:28px}
+.is-blade-wrap svg{width:100%;height:100%}
+.is-bline{stroke-dasharray:900;stroke-dashoffset:900;
+  animation:drawBlade 1.3s cubic-bezier(.4,0,.2,1) .5s forwards}
+.is-bshine{stroke-dasharray:900;stroke-dashoffset:900;
+  animation:drawBlade 1s cubic-bezier(.4,0,.2,1) .65s forwards}
+.is-tsuba{opacity:0;animation:fadeUp .4s ease 1.55s forwards}
+.is-handle{opacity:0;animation:fadeUp .4s ease 1.75s forwards}
+@keyframes drawBlade{to{stroke-dashoffset:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Enso ── */
+.is-enso-w{position:relative;width:130px;height:130px;margin-bottom:28px}
+.is-enso-svg{width:130px;height:130px;transform:rotate(-90deg)}
+.is-ep{fill:none;stroke:var(--c);stroke-width:1.5;
+  stroke-dasharray:408;stroke-dashoffset:408;
+  animation:drawBlade 1.6s cubic-bezier(.4,0,.2,1) 1.8s forwards;
+  filter:drop-shadow(0 0 6px rgba(139,0,0,.6))}
+.is-kanji{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Noto Serif JP',serif;font-size:3rem;font-weight:200;
+  color:var(--g);opacity:0;animation:fadeUp .6s ease 3.2s forwards;
+  text-shadow:0 0 24px rgba(201,168,76,.5);
+}
+
+/* ── Title ── */
+.is-title{
+  font-family:'Cinzel',serif;
+  font-size:clamp(3.5rem,12vw,11rem);
+  font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+  line-height:1;margin-bottom:16px;
+  display:flex;gap:.06em;
+}
+.is-ch{
+  display:inline-block;
+  opacity:0;transform:translateY(70%) skewY(10deg) scale(.9);
+  transition:opacity .55s ease,transform .65s cubic-bezier(.16,1,.3,1);
+}
+.is-ch.show{opacity:1;transform:translateY(0) skewY(0) scale(1)}
+
+/* Glow on title */
+.is-title-glow{
+  position:absolute;
+  font-family:'Cinzel',serif;
+  font-size:clamp(3.5rem,12vw,11rem);
+  font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(201,168,76,.1);
+  filter:blur(28px);
+  pointer-events:none;
+  opacity:0;animation:fadeUp .8s ease 4s forwards;
+}
+
+/* ── Sub kanji ── */
+.is-sub-kanji{
+  font-family:'Noto Serif JP',serif;font-size:clamp(.85rem,2vw,1.4rem);
+  font-weight:200;color:var(--g);letter-spacing:.3em;
+  margin-bottom:12px;opacity:0;animation:fadeUp .7s ease 3.8s forwards;
+  text-shadow:0 0 20px rgba(201,168,76,.35);
+}
+.is-sub{
+  font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.3em;
+  text-transform:uppercase;color:rgba(201,168,76,.5);
+  margin-bottom:52px;opacity:0;animation:fadeUp .7s ease 4s forwards;
+}
+
+/* ── Horizontal red line ── */
+.is-redline{
+  width:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--c) 20%,var(--s) 50%,var(--c) 80%,transparent);
+  box-shadow:0 0 14px var(--c);
+  margin-bottom:44px;
+  transition:width 1.1s cubic-bezier(.16,1,.3,1);
+}
+
+/* ── ENTER button ── */
+.is-enter{
+  display:inline-flex;align-items:center;gap:16px;
+  padding:16px 44px;
+  border:1px solid rgba(201,168,76,.35);
+  font-family:'Cinzel',serif;font-size:.88rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--g);
+  cursor:pointer;position:relative;overflow:hidden;
+  opacity:0;animation:fadeUp .7s ease 4.4s forwards;
+  transition:border-color .35s;
+}
+.is-enter::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(201,168,76,.08),transparent);
+  transform:translateX(-200%);
+  animation:shimmer 2.5s ease 5s infinite;
+}
+@keyframes shimmer{to{transform:translateX(200%)}}
+.is-enter:hover{border-color:rgba(201,168,76,.8);color:#fff}
+.is-enter .arr{font-size:1.1rem;transition:transform .3s}
+.is-enter:hover .arr{transform:translateX(6px)}
+/* Japanese text in button */
+.is-enter-jp{font-family:'Noto Serif JP',serif;font-weight:300;font-size:.75rem;letter-spacing:.15em;color:rgba(201,168,76,.5)}
+
+/* ── Scroll hint ── */
+.is-scroll{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  z-index:5;display:flex;flex-direction:column;align-items:center;gap:9px;
+  opacity:0;animation:fadeUp .6s ease 5s forwards;
+}
+.is-scroll-box{width:20px;height:34px;border:1px solid rgba(201,168,76,.28);border-radius:10px;position:relative}
+.is-scroll-w{width:2px;height:6px;background:var(--g);border-radius:1px;position:absolute;top:5px;left:50%;transform:translateX(-50%);animation:wh 2s ease-in-out infinite}
+@keyframes wh{0%,100%{transform:translateX(-50%) translateY(0);opacity:1}70%{transform:translateX(-50%) translateY(14px);opacity:0}}
+.is-scroll span{font-family:'Noto Serif JP',serif;font-size:.58rem;letter-spacing:.28em;color:var(--a)}
+
+/* ── SLASH EXIT HALVES ── */
+.is-slash-t,.is-slash-b{
+  position:absolute;left:0;right:0;z-index:10;pointer-events:none;
+  transition:transform 1s cubic-bezier(.76,0,.24,1);
+}
+.is-slash-t{top:0;height:51%;background:var(--ink);transform-origin:top;transform:translateY(-102%)}
+.is-slash-b{bottom:0;height:51%;background:var(--ink);transform-origin:bottom;transform:translateY(102%)}
+/* Initially hidden (intro starts visible, halves fly in to "cover" then fly away when entering) */
+
+/* Full slash overlay for exit */
+#intro-section.exiting .is-slash-t{transform:translateY(0)}
+#intro-section.exiting .is-slash-b{transform:translateY(0)}
+#intro-section.exiting.split .is-slash-t{transform:translateY(-102%);transition-delay:.3s}
+#intro-section.exiting.split .is-slash-b{transform:translateY(102%);transition-delay:.35s}
+
+/* Red slash line */
+.is-slash-line{
+  position:absolute;top:50%;left:0;right:0;height:2px;z-index:11;
+  background:linear-gradient(90deg,transparent,var(--c) 20%,var(--s) 50%,var(--c) 80%,transparent);
+  box-shadow:0 0 16px var(--c);
+  opacity:0;pointer-events:none;
+  transform:scaleX(0);transform-origin:center;
+}
+#intro-section.slash-line .is-slash-line{animation:slashAcross .35s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes slashAcross{0%{opacity:1;transform:scaleX(0)}60%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+
+/* ═══════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════ */
+#pg{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--c),var(--g));z-index:10000}
+a,button,.bc,.dc,.wc,.gal-item,.cl-item,.is-enter,.ncta,.btn-r,.btn-g{cursor:pointer}
+
+/* ═══════════════════════════════════════
+   DOT NAV
+═══════════════════════════════════════ */
+#dot-nav{position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:900;display:flex;flex-direction:column;gap:12px}
+.dn-dot{width:6px;height:6px;border-radius:50%;background:rgba(201,168,76,.25);transition:all .35s;cursor:pointer;position:relative}
+.dn-dot.active,.dn-dot:hover{background:var(--g);box-shadow:0 0 8px var(--g);transform:scale(1.4)}
+.dn-dot::before{content:attr(data-label);position:absolute;right:18px;top:50%;transform:translateY(-50%);font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,.7);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.dn-dot:hover::before{opacity:1}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav{position:fixed;inset:0 0 auto 0;z-index:1000;padding:22px 0;transition:background .5s,padding .4s,border-color .5s}
+nav.sc{background:rgba(6,4,8,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--b);padding:14px 0}
+.ni{max-width:1340px;margin:0 auto;padding:0 48px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.logo-jp{font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:300;color:var(--g);letter-spacing:.1em}
+.logo-en{font-family:'Cinzel',serif;font-size:.95rem;font-weight:600;letter-spacing:.28em;color:var(--p);text-transform:uppercase}
+.nl{display:flex;gap:36px;list-style:none}
+.nl a{font-family:'Noto Serif JP',serif;font-size:.75rem;font-weight:300;letter-spacing:.12em;color:var(--a);text-decoration:none;transition:color .3s}
+.nl a:hover{color:var(--p)}
+.ncta{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 22px;border:1px solid var(--b);color:var(--g);text-decoration:none;transition:all .35s;cursor:pointer}
+.ncta:hover{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.5)}
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT (below intro)
+═══════════════════════════════════════ */
+#main-content{position:relative;z-index:2}
+
+/* Global sakura fixed bg */
+#sakura-cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.5}
+
+/* ═══════════════════════════════════════
+   BENTO GRID
+═══════════════════════════════════════ */
+#bento{
+  min-height:100vh;padding:80px 12px 12px;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-template-rows:50vh 44vh;
+  gap:8px;position:relative;z-index:2;
+  background:var(--ink);
+}
+.bc{position:relative;overflow:hidden;border-radius:4px;border:1px solid rgba(201,168,76,.1);cursor:pointer;text-decoration:none;display:block}
+.bc::after{content:'';position:absolute;inset:0;border:1px solid rgba(201,168,76,0);transition:border-color .4s;pointer-events:none;z-index:4}
+.bc:hover::after{border-color:rgba(201,168,76,.35)}
+.bc-about{grid-column:1/6;grid-row:1}
+.bc-work{grid-column:6/13;grid-row:1/3}
+.bc-gallery{grid-column:1/4;grid-row:2}
+.bc-disc{grid-column:4/6;grid-row:2}
+.bc-photo{position:absolute;inset:-8%;width:116%;height:116%;will-change:transform;transition:transform .9s cubic-bezier(.25,.46,.45,.94)}
+.bc:hover .bc-photo{transform:scale(1.07) translate3d(0,0,0) !important}
+.bc-ov1{position:absolute;inset:0;background:rgba(6,4,8,.52);transition:background .55s cubic-bezier(.25,.46,.45,.94);z-index:2}
+.bc:hover .bc-ov1{background:rgba(6,4,8,.38)}
+.bc-ov2{position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(6,4,8,.92) 0%,transparent 55%)}
+.bc-pat{position:absolute;inset:0;z-index:2;opacity:.04;background-image:repeating-linear-gradient(45deg,var(--c) 0,var(--c) 1px,transparent 0,transparent 18px),repeating-linear-gradient(-45deg,var(--c) 0,var(--c) 1px,transparent 0,transparent 18px)}
+.bc-content{position:absolute;inset:0;z-index:3;padding:32px 36px;display:flex;flex-direction:column;justify-content:flex-end}
+.bc-num{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.22em;color:rgba(201,168,76,.55);margin-bottom:8px}
+.bc-kanji{font-family:'Noto Serif JP',serif;font-size:1.4rem;font-weight:200;color:var(--g);margin-bottom:6px;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.bc:hover .bc-kanji{transform:translate3d(0,-5px,0)}
+.bc-title{font-family:'Cinzel',serif;font-size:clamp(1rem,2.2vw,1.75rem);font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--p);margin-bottom:6px;transition:color .35s}
+.bc:hover .bc-title{color:#fff}
+.bc-sub{font-family:'Noto Serif JP',serif;font-size:.72rem;font-weight:300;color:var(--a);letter-spacing:.1em}
+.bc-arr{position:absolute;top:28px;right:28px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:var(--p);font-size:.95rem;transition:background .35s,border-color .35s,transform .55s cubic-bezier(.16,1,.3,1);transform:rotate(-45deg)}
+.bc:hover .bc-arr{background:var(--c);border-color:var(--c);transform:rotate(0deg)}
+.bc-tag{position:absolute;top:28px;left:28px;z-index:3;font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--g);padding:5px 12px;border:1px solid rgba(201,168,76,.25);background:rgba(6,4,8,.5);backdrop-filter:blur(8px)}
+.bc-vtext{position:absolute;top:28px;right:80px;z-index:3;font-family:'Noto Serif JP',serif;font-size:.6rem;font-weight:200;color:rgba(201,168,76,.2);writing-mode:vertical-rl;letter-spacing:.3em;transition:color .4s}
+.bc:hover .bc-vtext{color:rgba(201,168,76,.45)}
+.bc-bgk{position:absolute;z-index:2;font-family:'Noto Serif JP',serif;font-weight:700;color:rgba(255,255,255,.04);pointer-events:none;line-height:1;transition:opacity .5s,transform .6s;bottom:-10px;right:-10px;font-size:10rem}
+.bc:hover .bc-bgk{transform:scale(1.05)}
+.bc-line{position:absolute;bottom:0;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--c),var(--s));box-shadow:0 0 10px var(--c);transition:width .55s;z-index:3}
+.bc:hover .bc-line{width:100%}
+.bc-work .bc-content{padding:48px}
+.bc-work .bc-title{font-size:clamp(1.5rem,3vw,2.8rem)}
+.bc-work .bc-kanji{font-size:2rem}
+
+/* ═══════════════════════════════════════
+   MARQUEE
+═══════════════════════════════════════ */
+.mq{overflow:hidden;padding:20px 0;border-top:1px solid var(--b);border-bottom:1px solid var(--b);background:rgba(13,7,12,.9);position:relative;z-index:2}
+.mt{display:flex;white-space:nowrap;animation:mq 30s linear infinite}
+.mi{display:inline-flex;align-items:center;gap:18px;font-family:'Noto Serif JP',serif;font-size:.72rem;font-weight:300;letter-spacing:.16em;color:var(--a);padding:0 32px;flex-shrink:0}
+.mi .ak{color:var(--c)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ═══════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════ */
+#about{padding:0;overflow:hidden}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;min-height:85vh}
+.about-photo{position:relative;overflow:hidden}
+.about-photo-inner{position:absolute;inset:-15%;width:130%;height:130%;will-change:transform;transform:translate3d(0,0,0)}
+.about-photo-ov{position:absolute;inset:0;background:linear-gradient(to right,transparent 55%,var(--ink))}
+.about-body{display:flex;flex-direction:column;justify-content:center;padding:100px 80px;background:var(--ink)}
+.about-tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.about-tag::before{content:'';width:22px;height:1px;background:var(--c)}
+.about-h{font-family:'Cinzel',serif;font-size:clamp(1.8rem,3.2vw,2.8rem);font-weight:900;letter-spacing:.05em;text-transform:uppercase;line-height:1.08;margin-bottom:28px}
+.about-h em{color:var(--g);font-style:normal;display:block}
+.about-p{font-family:'Noto Serif JP',serif;font-size:.83rem;font-weight:300;color:var(--a);line-height:2.1;margin-bottom:36px;max-width:440px}
+.about-stats{display:flex;gap:36px;margin-bottom:44px}
+.ast .n{font-family:'Cinzel',serif;font-size:2.4rem;font-weight:900;color:var(--c);letter-spacing:-.03em;line-height:1;text-shadow:0 0 28px rgba(139,0,0,.45)}
+.ast .l{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin-top:4px}
+.ast .lj{font-family:'Noto Serif JP',serif;font-size:.55rem;font-weight:200;letter-spacing:.1em;color:rgba(201,168,76,.32);display:block}
+
+/* ═══════════════════════════════════════
+   GALLERY
+═══════════════════════════════════════ */
+#gallery{padding:110px 0;border-top:1px solid var(--b)}
+.gal-hdr{padding:0 48px;display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px;max-width:1340px;margin-left:auto;margin-right:auto}
+.gal-hint{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--a)}
+.gal-track{display:flex;gap:12px;padding:0 48px 24px;overflow-x:auto;scroll-snap-type:x mandatory;cursor:grab;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-track.dragging{cursor:grabbing}
+.gal-item{flex-shrink:0;width:min(320px,72vw);border-radius:4px;overflow:hidden;scroll-snap-align:start;position:relative;border:1px solid var(--b);aspect-ratio:3/4}
+.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.25,.46,.45,.94);transform:scale(1.06)}
+.gal-item:hover img{transform:scale(1)}
+.gal-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,4,8,.92) 0%,transparent 52%);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.gal-loc{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--g);margin-bottom:4px;opacity:.8}
+.gal-name{font-family:'Noto Serif JP',serif;font-size:.85rem;font-weight:300;letter-spacing:.08em}
+.gal-jp{font-family:'Noto Serif JP',serif;font-size:.68rem;font-weight:200;color:rgba(201,168,76,.45);letter-spacing:.12em;margin-top:3px}
+.gal-progress{height:1px;background:rgba(201,168,76,.12);margin:24px 48px 0;position:relative}
+.gal-progress-fill{height:100%;background:var(--c);width:0%;box-shadow:0 0 6px var(--c)}
+
+/* ═══════════════════════════════════════
+   DISCIPLINES
+═══════════════════════════════════════ */
+#disc{padding:130px 0;border-top:1px solid var(--b)}
+.wrap{max-width:1340px;margin:0 auto;padding:0 48px;position:relative;z-index:2}
+section{position:relative;z-index:2}
+.stag{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.stag::before{content:'';width:22px;height:1px;background:var(--c)}
+.sh{font-family:'Cinzel',serif;font-size:clamp(2.2rem,4.5vw,4.5rem);font-weight:900;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.disc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:64px;background:var(--b)}
+.dc{background:var(--ink);padding:52px 44px;position:relative;overflow:hidden;cursor:pointer;transition:background .4s}
+.dc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(139,0,0,.1),transparent);opacity:0;transition:opacity .4s}
+.dc:hover{background:rgba(13,4,8,.96)}
+.dc:hover::before{opacity:1}
+.dc-bg{position:absolute;inset:0;opacity:0;transition:opacity .65s;overflow:hidden}
+.dc-bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(50%)}
+.dc:hover .dc-bg{opacity:.1}
+.dc-n{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.22em;color:var(--c);margin-bottom:22px;opacity:.6;position:relative;z-index:1}
+.dc-k{font-family:'Noto Serif JP',serif;font-size:2rem;font-weight:200;color:var(--g);margin-bottom:14px;display:block;transition:transform .55s cubic-bezier(.16,1,.3,1);position:relative;z-index:1;will-change:transform}
+.dc:hover .dc-k{transform:translate3d(0,-6px,0)}
+.dc-t{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;position:relative;z-index:1}
+.dc-d{font-family:'Noto Serif JP',serif;font-size:.78rem;font-weight:300;color:var(--a);line-height:1.95;position:relative;z-index:1}
+.dc-line{position:absolute;bottom:0;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--c),var(--s));box-shadow:0 0 12px var(--c);transition:width .55s}
+.dc:hover .dc-line{width:100%}
+.dc::after{content:'';position:absolute;top:18px;right:18px;width:22px;height:22px;border-top:1px solid rgba(201,168,76,.14);border-right:1px solid rgba(201,168,76,.14);transition:border-color .4s}
+.dc:hover::after{border-color:rgba(201,168,76,.55)}
+
+/* ═══════════════════════════════════════
+   QUOTE
+═══════════════════════════════════════ */
+#quote{padding:110px 0;border-top:1px solid var(--b);position:relative;overflow:hidden;text-align:center}
+.q-bg{position:absolute;inset:0}
+.q-bg img{width:100%;height:100%;object-fit:cover;opacity:.16;filter:grayscale(40%)}
+.q-ov{position:absolute;inset:0;background:rgba(6,4,8,.84)}
+.q-pat{position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(139,0,0,.04) 0,rgba(139,0,0,.04) 1px,transparent 0,transparent 18px),repeating-linear-gradient(-45deg,rgba(139,0,0,.04) 0,rgba(139,0,0,.04) 1px,transparent 0,transparent 18px)}
+.q-inner{position:relative;z-index:1}
+.q-jp{font-family:'Noto Serif JP',serif;font-size:clamp(.85rem,1.8vw,1.15rem);font-weight:200;letter-spacing:.35em;color:rgba(201,168,76,.55);margin-bottom:32px}
+.q-main{font-family:'Cinzel',serif;font-size:clamp(1.4rem,3vw,2.5rem);font-weight:600;letter-spacing:.04em;line-height:1.45;max-width:820px;margin:0 auto 32px;color:var(--p)}
+.q-main em{color:var(--g);font-style:normal}
+.q-attr{font-family:'Noto Serif JP',serif;font-size:.68rem;font-weight:300;letter-spacing:.22em;color:var(--a)}
+
+/* ═══════════════════════════════════════
+   WORK
+═══════════════════════════════════════ */
+#work{padding:130px 0;border-top:1px solid var(--b)}
+.work-bento{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:520px 380px 380px;gap:10px;margin-top:64px}
+.wc{position:relative;overflow:hidden;border-radius:4px;cursor:pointer;border:1px solid var(--b)}
+.w1{grid-column:1/8;grid-row:1}.w2{grid-column:8/13;grid-row:1}
+.w3{grid-column:1/5;grid-row:2}.w4{grid-column:5/9;grid-row:2}.w5{grid-column:9/13;grid-row:2}
+.w6{grid-column:1/6;grid-row:3}.w7{grid-column:6/13;grid-row:3}
+.wphoto{position:absolute;inset:-8%;width:116%;height:116%;transition:transform .95s cubic-bezier(.25,.46,.45,.94);will-change:transform}
+.wphoto img{width:100%;height:100%;object-fit:cover}
+.wc:hover .wphoto{transform:scale(1.06) translate3d(0,-2%,0)}
+.wov{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,4,8,.95) 0%,rgba(6,4,8,.45) 50%,transparent 100%);padding:32px;display:flex;flex-direction:column;justify-content:flex-end}
+.wtag{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--g);margin-bottom:6px;opacity:.85}
+.wtitle{font-family:'Cinzel',serif;font-size:clamp(.95rem,2vw,1.6rem);font-weight:600;letter-spacing:.05em;color:var(--p)}
+.w-jpn{position:absolute;top:22px;left:22px;font-family:'Noto Serif JP',serif;font-size:.68rem;font-weight:200;color:rgba(201,168,76,.38);writing-mode:vertical-rl;letter-spacing:.18em}
+.warr{position:absolute;top:22px;right:22px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .35s;background:rgba(0,0,0,.5);color:var(--p);z-index:2}
+.wc:hover .warr{background:var(--c);border-color:var(--c);transform:rotate(45deg)}
+.wc::after{content:'';position:absolute;inset:10px;border:1px solid rgba(201,168,76,0);transition:border-color .4s;pointer-events:none;z-index:3}
+.wc:hover::after{border-color:rgba(201,168,76,.18)}
+
+/* ═══════════════════════════════════════
+   PROCESS
+═══════════════════════════════════════ */
+#theway{padding:140px 0;border-top:1px solid var(--b);overflow:hidden}
+#theway::before{content:'道';position:absolute;right:-40px;top:50%;transform:translateY(-50%);font-family:'Noto Serif JP',serif;font-size:28rem;font-weight:700;color:rgba(139,0,0,.035);line-height:1;pointer-events:none;user-select:none}
+.tw-grid{display:grid;grid-template-columns:1fr 1px 1fr;gap:0;margin-top:80px;align-items:start}
+.tw-l{padding-right:64px}.tw-r{padding-left:64px}
+.tw-spine{background:linear-gradient(to bottom,transparent,var(--c) 15%,var(--c) 85%,transparent);position:relative;align-self:stretch}
+.tw-spine::before{content:'';position:absolute;top:0;left:50%;transform:translate(-50%,0);width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 20px var(--g)}
+.tw-step{margin-bottom:64px;position:relative}
+.tw-step::after{content:'';position:absolute;top:10px;width:16px;height:1px;background:var(--c)}
+.tw-l .tw-step{text-align:right}.tw-l .tw-step::after{right:-80px}.tw-r .tw-step::after{left:-80px}
+.ts-num{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.22em;color:var(--c);margin-bottom:8px}
+.ts-kanji{font-family:'Noto Serif JP',serif;font-size:1.6rem;font-weight:200;color:var(--g);margin-bottom:6px;display:block}
+.ts-title{font-family:'Cinzel',serif;font-size:.95rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.ts-desc{font-family:'Noto Serif JP',serif;font-size:.78rem;font-weight:300;color:var(--a);line-height:1.95}
+
+/* ═══════════════════════════════════════
+   STATS
+═══════════════════════════════════════ */
+#stats{padding:100px 0;border-top:1px solid var(--b);border-bottom:1px solid var(--b);position:relative;overflow:hidden}
+.stats-bg{position:absolute;inset:0}
+.stats-bg img{width:100%;height:100%;object-fit:cover;opacity:.1;filter:grayscale(50%)}
+.stats-bg-ov{position:absolute;inset:0;background:rgba(6,4,8,.88)}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);position:relative;z-index:1}
+.si{text-align:center;padding:52px 24px;position:relative}
+.si:not(:last-child)::after{content:'';position:absolute;right:0;top:15%;height:70%;width:1px;background:var(--b)}
+.si-ring{position:relative;width:100px;height:100px;margin:0 auto 24px}
+.si-ring svg{width:100px;height:100px;transform:rotate(-90deg)}
+.si-ring circle{fill:none;stroke-width:2}
+.ring-bg{stroke:rgba(139,0,0,.2)}
+.ring-fill{stroke:var(--c);stroke-dasharray:283;stroke-dashoffset:283;stroke-linecap:round;transition:stroke-dashoffset 2s cubic-bezier(.16,1,.3,1);filter:drop-shadow(0 0 4px var(--c))}
+.si-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:1.6rem;font-weight:900;color:var(--c);letter-spacing:-.03em}
+.sl{font-family:'Noto Serif JP',serif;font-size:.68rem;font-weight:300;letter-spacing:.16em;color:var(--a)}
+.si-jp{font-family:'Noto Serif JP',serif;font-size:.58rem;font-weight:200;letter-spacing:.1em;color:rgba(201,168,76,.3);display:block;margin-top:4px}
+
+/* ═══════════════════════════════════════
+   CLIENTS
+═══════════════════════════════════════ */
+#clients{padding:80px 0;border-top:1px solid var(--b)}
+.cl-title{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--a);text-align:center;margin-bottom:48px}
+.cl-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:0}
+.cl-item{padding:24px 44px;border:1px solid var(--b);margin:-1px 0 0 -1px;display:flex;align-items:center;justify-content:center;transition:background .3s,border-color .3s;cursor:pointer}
+.cl-item:hover{background:rgba(201,168,76,.04);border-color:rgba(201,168,76,.3)}
+.cl-name{font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,230,210,.25);transition:color .3s}
+.cl-item:hover .cl-name{color:rgba(240,230,210,.7)}
+
+/* ═══════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════ */
+#contact{padding:180px 0;position:relative;overflow:hidden;text-align:center}
+.ct-bg{position:absolute;inset:0}
+.ct-bg img{width:100%;height:100%;object-fit:cover;opacity:.15;filter:grayscale(30%)}
+.ct-ov{position:absolute;inset:0;background:linear-gradient(to bottom,var(--ink) 0%,rgba(6,4,8,.82) 50%,var(--ink) 100%)}
+.ct-inner{position:relative;z-index:1}
+.ct-tag{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.32em;text-transform:uppercase;color:var(--c);display:block;margin-bottom:24px}
+.seal{width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--r),var(--c));margin:0 auto 48px;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif JP',serif;font-size:1.8rem;font-weight:700;color:rgba(240,230,210,.9);box-shadow:0 8px 40px rgba(139,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);animation:sealP 4s ease-in-out infinite}
+@keyframes sealP{0%,100%{box-shadow:0 8px 40px rgba(139,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}50%{box-shadow:0 8px 60px rgba(192,57,43,.7),inset 0 1px 0 rgba(255,255,255,.1)}}
+.ct-h{font-family:'Cinzel',serif;font-size:clamp(3.5rem,9vw,9rem);font-weight:900;letter-spacing:.03em;text-transform:uppercase;line-height:.88;margin-bottom:52px;color:var(--p)}
+.ct-h em{color:var(--g);font-style:normal;display:block}
+.ct-email{font-family:'DM Mono',monospace;font-size:clamp(.85rem,1.6vw,1.05rem);color:var(--a);text-decoration:none;letter-spacing:.06em;display:block;margin-bottom:64px;transition:color .3s}
+.ct-email:hover{color:var(--p)}
+.ct-btns{display:flex;gap:14px;justify-content:center}
+.btn-r{display:inline-flex;align-items:center;gap:10px;padding:14px 36px;background:var(--c);color:var(--p);font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .3s,box-shadow .3s,transform .3s;position:relative;overflow:hidden}
+.btn-r::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.07);transform:translateX(-101%);transition:transform .4s}
+.btn-r:hover::after{transform:translateX(0)}
+.btn-r:hover{background:var(--r);box-shadow:0 16px 40px rgba(139,0,0,.5);transform:translateY(-2px)}
+.btn-g{display:inline-flex;align-items:center;padding:14px 30px;border:1px solid var(--b);color:var(--g);font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:all .35s}
+.btn-g:hover{border-color:rgba(201,168,76,.5);background:rgba(201,168,76,.07);transform:translateY(-2px)}
+.ct-socials{display:flex;gap:24px;justify-content:center;margin-top:52px}
+.ct-soc{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--a);text-decoration:none;transition:color .3s;display:flex;align-items:center;gap:8px;cursor:pointer}
+.ct-soc::before{content:'';width:16px;height:1px;background:currentColor}
+.ct-soc:hover{color:var(--g)}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer{padding:44px 0;border-top:1px solid var(--b);position:relative;z-index:2}
+.fi{max-width:1340px;margin:0 auto;padding:0 48px;display:flex;align-items:center;justify-content:space-between}
+.fl{display:flex;align-items:baseline;gap:10px}
+.fl-jp{font-family:'Noto Serif JP',serif;font-size:.95rem;font-weight:300;color:var(--g)}
+.fl-en{font-family:'Cinzel',serif;font-size:.9rem;font-weight:600;letter-spacing:.22em;color:var(--p)}
+.fc{font-family:'Noto Serif JP',serif;font-size:.6rem;font-weight:200;color:var(--a);letter-spacing:.1em}
+.flinks{display:flex;gap:28px;list-style:none}
+.flinks a{font-family:'Noto Serif JP',serif;font-size:.65rem;font-weight:300;color:var(--a);text-decoration:none;letter-spacing:.14em;transition:color .3s}
+.flinks a:hover{color:var(--g)}
+
+/* ═══════════════════════════════════════
+   REVEAL
+═══════════════════════════════════════ */
+.rv{
+  opacity:0;transform:translate3d(0,28px,0);
+  transition:opacity 1.1s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1);
+  will-change:opacity,transform;
+}
+.rv.in{opacity:1;transform:translate3d(0,0,0)}
+.rv.d1{transition-delay:.14s}.rv.d2{transition-delay:.28s}.rv.d3{transition-delay:.42s}
+.clip-reveal{clip-path:inset(0 100% 0 0);transition:clip-path 1.5s cubic-bezier(.16,1,.3,1);will-change:clip-path}
+.clip-reveal.in{clip-path:inset(0 0% 0 0)}
+
+/* PAGE TRANSITIONS */
+body{animation:pageIn .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+a[href$=".html"]:not(.bc):not(.btn-r):not(.btn-g):not(.ncta):not(.ct-soc){transition:color .3s}
+
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9980;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.03}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media(max-width:1100px){
+  #bento{grid-template-rows:45vh 38vh;padding-top:76px}
+  .bc-about{grid-column:1/7}.bc-work{grid-column:7/13;grid-row:1/3}
+  .bc-gallery{grid-column:1/5;grid-row:2}.bc-disc{grid-column:5/7;grid-row:2}
+  .work-bento{grid-template-rows:440px 340px 340px}
+}
+@media(max-width:768px){
+  .nl,.ncta{display:none}
+  #bento{grid-template-columns:1fr 1fr;grid-template-rows:260px 260px;padding-top:68px}
+  .bc-about,.bc-gallery,.bc-disc{grid-column:auto;grid-row:auto}
+  .bc-work{grid-column:1/-1}
+  .about-grid{grid-template-columns:1fr}
+  .disc-grid{grid-template-columns:1fr 1fr}
+  .sg{grid-template-columns:repeat(2,1fr)}
+  .tw-grid{grid-template-columns:1fr}.tw-spine{display:none}
+  .fi{flex-direction:column;gap:16px;text-align:center}
+  #dot-nav{display:none}
+  .is-vl,.is-vr{display:none}
+}
+
+
+/* ════ HORIZONTAL STICKY SCROLL ════ */
+#horiz-scroll{height:450vh;position:relative;background:var(--ink)}
+.hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:0}
+.hs-hdr{padding:0 64px;margin-bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:3}
+.hs-tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.hs-tag::before{content:'';width:22px;height:1px;background:var(--c)}
+.hs-h{font-family:'Cinzel',serif;font-size:clamp(2rem,4.5vw,4rem);font-weight:900;letter-spacing:.04em;text-transform:uppercase;line-height:1;color:var(--p)}
+.hs-h em{color:var(--c);font-style:normal}
+.hs-counter{font-family:'Cinzel',serif;font-size:clamp(3rem,6vw,5.5rem);font-weight:900;color:rgba(99,102,241,.12);letter-spacing:-.02em;line-height:1}
+.hs-scroll-hint{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a);text-align:right;line-height:1.8}
+.hs-scroll-hint span{color:var(--g);display:block;font-size:.75rem}
+.hs-track{display:flex;gap:18px;padding:0 64px;will-change:transform;position:relative;z-index:3;transform-style:preserve-3d}
+.hs-card{flex-shrink:0;width:min(440px,78vw);height:min(560px,65vh);border-radius:6px;overflow:hidden;position:relative;border:1px solid rgba(99,102,241,.2);transition:border-color .4s;will-change:transform,filter}
+.hs-card:hover{border-color:rgba(99,102,241,.5)}
+.hs-card-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.25,.46,.45,.94),filter .4s}
+.hs-card:hover .hs-card-img{transform:scale(1.04)}
+.hs-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,8,16,.95) 0%,rgba(5,8,16,.2) 55%,transparent 100%);z-index:1}
+.hs-body{position:absolute;inset:0;padding:36px;display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
+.hs-num{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.25em;color:var(--c);margin-bottom:8px}
+.hs-title{font-family:'Cinzel',serif;font-size:clamp(1rem,2vw,1.55rem);font-weight:700;letter-spacing:.05em;color:#fff;margin-bottom:6px;line-height:1.2}
+.hs-sub{font-family:'Outfit',sans-serif;font-size:.75rem;color:rgba(240,230,210,.55);letter-spacing:.04em}
+.hs-badge{position:absolute;top:22px;left:22px;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--g);padding:5px 11px;border:1px solid rgba(6,182,212,.28);background:rgba(5,8,16,.55);backdrop-filter:blur(10px);z-index:3}
+.hs-prog{position:absolute;bottom:24px;left:64px;right:64px;height:1px;background:rgba(99,102,241,.12);z-index:4}
+.hs-prog-fill{height:100%;background:linear-gradient(90deg,var(--c),var(--g));width:0%;box-shadow:0 0 8px var(--c)}
+/* Background huge text */
+.hs-bg-word{position:absolute;font-family:'Cinzel',serif;font-weight:900;white-space:nowrap;pointer-events:none;user-select:none;letter-spacing:.04em;line-height:1;will-change:transform;z-index:1}
+
+/* ════ 3D ROTATE ENTRANCE ════ */
+.rot-in{opacity:0;transform:perspective(900px) rotateX(55deg) translateY(30px);transition:opacity 1.3s cubic-bezier(.16,1,.3,1),transform 1.5s cubic-bezier(.16,1,.3,1);will-change:opacity,transform;transform-origin:center top}
+.rot-in.in{opacity:1;transform:perspective(900px) rotateX(0deg) translateY(0)}
+.rot-in.d1{transition-delay:.12s}.rot-in.d2{transition-delay:.24s}.rot-in.d3{transition-delay:.36s}
+
+/* ════ SMOOTHNESS TWEAKS ════ */
+.bc,.dc,.wc,.hs-card{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+
+/* ═══════════════════════════════════════
+   EXTRA SCROLL ANIMATIONS
+═══════════════════════════════════════ */
+.sa-l{opacity:0;transform:translate3d(-58px,0,0);transition:opacity 1.1s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
+.sa-l.in{opacity:1;transform:translate3d(0,0,0)}
+.sa-r{opacity:0;transform:translate3d(58px,0,0);transition:opacity 1.1s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
+.sa-r.in{opacity:1;transform:translate3d(0,0,0)}
+.scale-in{opacity:0;transform:scale(.88) translateY(20px);transition:opacity 1.1s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
+.scale-in.in{opacity:1;transform:scale(1) translateY(0)}
+/* Word-split reveal */
+.split-reveal{opacity:0;transition:opacity 0s}
+.split-reveal.ready{opacity:1}
+.split-reveal .word{display:inline-block;overflow:hidden;vertical-align:bottom;line-height:1.2;margin-right:.22em}
+.split-reveal .wi{display:inline-block;transform:translateY(115%) skewY(8deg);transition:transform .9s cubic-bezier(.16,1,.3,1);will-change:transform}
+.split-reveal.in .wi{transform:translateY(0) skewY(0)}
+/* Grow line divider */
+.grow-line{height:1px;background:linear-gradient(90deg,transparent,var(--c) 20%,var(--g) 50%,var(--c) 80%,transparent);width:0;transition:width 1.8s cubic-bezier(.16,1,.3,1);box-shadow:0 0 8px var(--c);margin:0 auto}
+.grow-line.in{width:100%}
+/* Scroll skew wrapper */
+#main-content{will-change:transform;transform-origin:center top}
+</style>
+</head>
+<body>
+
+<!-- Global sakura bg -->
+<canvas id="sakura-cv"></canvas>
+<div id="pg"></div>
+
+<!-- DOT NAV -->
+<div id="dot-nav">
+  <div class="dn-dot active" data-section="intro-section" data-label="Úvod"></div>
+  <div class="dn-dot" data-section="bento" data-label="Domů"></div>
+  <div class="dn-dot" data-section="about" data-label="O nás"></div>
+  <div class="dn-dot" data-section="gallery" data-label="Galerie"></div>
+  <div class="dn-dot" data-section="disc" data-label="Služby"></div>
+  <div class="dn-dot" data-section="work" data-label="Portfolio"></div>
+  <div class="dn-dot" data-section="horiz-scroll" data-label="Showcase"></div>
+  <div class="dn-dot" data-section="contact" data-label="Kontakt"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="ni">
+    <a href="#intro-section" class="logo">
+      <span class="logo-jp" style="font-family:'DM Mono',monospace;font-size:.85rem;font-weight:400;color:var(--g);letter-spacing:.08em;border:1px solid rgba(6,182,212,.4);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center">F</span>
+      <span class="logo-en">FORMA</span>
+      <span class="logo-sub" style="font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.14em;color:var(--a);text-transform:uppercase">Studio</span>
+    </a>
+    <ul class="nl">
+      <li><a href="#about">哲学</a></li><li><a href="sluzby.html">Služby</a></li>
+      <li><a href="portfolio.html">Portfolio</a></li><li><a href="kontakt.html">Kontakt</a></li>
+    </ul>
+    <a href="#contact" class="ncta">Nezávazná poptávka →</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     INTRO — plná první sekce nahoře
+══════════════════════════════════════ -->
+<section id="intro-section">
+  <!-- Photo background -->
+  <div class="is-bg" id="is-bg">
+    <img src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=2000&q=80" alt="Mount Fuji"/>
+  </div>
+  <div class="is-ov1"></div>
+  <div class="is-ov2"></div>
+  <div class="is-pattern"></div>
+
+  <!-- Moon -->
+  <canvas id="moon-cv-intro"></canvas>
+  <!-- Sakura intro -->
+  <canvas id="sakura-intro"></canvas>
+
+  <!-- Torii gate -->
+  <div class="is-torii" id="is-torii">
+    <svg viewBox="0 0 500 520" preserveAspectRatio="xMidYMax meet">
+      <path class="t-stroke" d="M10,100 C80,32 420,32 490,100" stroke="var(--c)" stroke-width="20"/>
+      <line class="t-stroke" x1="45" y1="132" x2="455" y2="132" stroke="var(--c)" stroke-width="13"/>
+      <line class="t-stroke" x1="100" y1="240" x2="400" y2="240" stroke="var(--c)" stroke-width="11"/>
+      <line class="t-stroke" x1="110" y1="90" x2="110" y2="520" stroke="var(--c)" stroke-width="18"/>
+      <line class="t-stroke" x1="390" y1="90" x2="390" y2="520" stroke="var(--c)" stroke-width="18"/>
+    </svg>
+  </div>
+
+  <!-- Vertical decorations -->
+  <div class="is-vl">一意専心<br>武士道</div>
+  <div class="is-vr">剣を取る者<br>剣に斃れる</div>
+
+  <!-- CENTER CONTENT -->
+  <div class="is-content">
+    <!-- Katana blade -->
+    <div class="is-blade-wrap">
+      <svg viewBox="0 0 480 22" fill="none">
+        <line class="is-bline" x1="120" y1="11" x2="472" y2="10" stroke="rgba(240,230,210,.8)" stroke-width="1.5"/>
+        <line class="is-bshine" x1="120" y1="14" x2="462" y2="12.5" stroke="rgba(240,230,210,.18)" stroke-width="3.5"/>
+        <ellipse class="is-tsuba" cx="106" cy="11" rx="14" ry="8" fill="#c9a84c" opacity=".9"/>
+        <ellipse class="is-tsuba" cx="106" cy="11" rx="10" ry="5" fill="none" stroke="rgba(201,168,76,.5)" stroke-width=".8"/>
+        <rect class="is-handle" x="4" y="7" width="102" height="8" rx="4" fill="#8b0000"/>
+        <line x1="12" y1="11" x2="96" y2="11" stroke="rgba(201,168,76,.35)" stroke-width="0.8" class="is-handle"/>
+        <line x1="22" y1="7" x2="22" y2="15" stroke="rgba(201,168,76,.2)" stroke-width="0.6" class="is-handle"/>
+        <line x1="38" y1="7" x2="38" y2="15" stroke="rgba(201,168,76,.2)" stroke-width="0.6" class="is-handle"/>
+        <line x1="54" y1="7" x2="54" y2="15" stroke="rgba(201,168,76,.2)" stroke-width="0.6" class="is-handle"/>
+        <line x1="70" y1="7" x2="70" y2="15" stroke="rgba(201,168,76,.2)" stroke-width="0.6" class="is-handle"/>
+        <line x1="86" y1="7" x2="86" y2="15" stroke="rgba(201,168,76,.2)" stroke-width="0.6" class="is-handle"/>
+      </svg>
+    </div>
+
+    <!-- Enso -->
+    <div class="is-enso-w">
+      <svg class="is-enso-svg" viewBox="0 0 130 130">
+        <circle class="is-ep" cx="65" cy="65" r="58"/>
+      </svg>
+      <div class="is-kanji" style="font-size:1.2rem">✦</div>
+    </div>
+
+    <!-- KENBU chars -->
+    <div style="position:relative">
+      <div class="is-title-glow">FORMA</div>
+      <div class="is-title" id="is-title">
+        <span class="is-ch">F</span><span class="is-ch">O</span><span class="is-ch">R</span><span class="is-ch">M</span><span class="is-ch">A</span>
+      </div>
+    </div>
+
+    <!-- Red line -->
+    <div class="is-redline" id="is-redline"></div>
+
+    <!-- Kanji subtitle -->
+    <div class="is-sub-kanji">Webový Design Studio</div>
+    <div class="is-sub">Praha · Česká republika · Est. 2019</div>
+
+    <!-- ENTER BUTTON -->
+    <div class="is-enter" id="enter-btn" role="button">
+      <span>Vstoupit</span>
+      <span style="width:1px;height:16px;background:rgba(201,168,76,.35)"></span>
+      <span>Prohlédnout portfolio</span>
+      <span class="arr">→</span>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="is-scroll">
+    <div class="is-scroll-box"><div class="is-scroll-w"></div></div>
+    <span>Scroll dolů</span>
+  </div>
+
+  <!-- Exit halves (hidden until enter click) -->
+  <div class="is-slash-t" id="slash-t"></div>
+  <div class="is-slash-b" id="slash-b"></div>
+  <div class="is-slash-line" id="slash-line"></div>
+</section>
+
+<!-- ══════════ MAIN CONTENT ══════════ -->
+<div id="main-content">
+
+<!-- BENTO GRID -->
+<div id="bento">
+  <a href="o-nas.html" class="bc bc-about">
+    <div class="bc-photo"><img src="https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=1200&q=80" alt="Miyajima"/></div>
+    <div class="bc-ov1"></div><div class="bc-ov2"></div><div class="bc-pat"></div>
+    <div class="bc-tag">01 / O nás</div><div class="bc-vtext">哲学</div><div class="bc-arr">↗</div>
+    <div class="bc-bgk">哲</div>
+    <div class="bc-content"><div class="bc-num">一 — 01</div><span class="bc-kanji">O studiu</span><div class="bc-title">Kdo jsme</div><div class="bc-sub">Tvoříme weby, které prodávají</div></div>
+    <div class="bc-line"></div>
+  </a>
+  <a href="portfolio.html" class="bc bc-work">
+    <div class="bc-photo"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1400&q=80" alt="Tokyo"/></div>
+    <div class="bc-ov1"></div><div class="bc-ov2"></div><div class="bc-pat"></div>
+    <div class="bc-tag">02 / Portfolio</div><div class="bc-vtext">作品</div><div class="bc-arr">↗</div>
+    <div class="bc-bgk">作</div>
+    <div class="bc-content"><div class="bc-num">二 — 02</div><span class="bc-kanji">Naše práce</span><div class="bc-title">Portfolio</div><div class="bc-sub">Vybrané projekty 2019–2024</div></div>
+    <div class="bc-line"></div>
+  </a>
+  <a href="portfolio.html" class="bc bc-gallery">
+    <div class="bc-photo"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80" alt="Sakura"/></div>
+    <div class="bc-ov1"></div><div class="bc-ov2"></div><div class="bc-pat"></div>
+    <div class="bc-tag">03 / Galerie</div><div class="bc-arr">↗</div>
+    <div class="bc-bgk">景</div>
+    <div class="bc-content"><div class="bc-num">三 — 03</div><span class="bc-kanji">Galerie</span><div class="bc-title">Galerie</div><div class="bc-sub">Design reference & inspirace</div></div>
+    <div class="bc-line"></div>
+  </a>
+  <a href="sluzby.html" class="bc bc-disc">
+    <div class="bc-photo"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80" alt="Bamboo"/></div>
+    <div class="bc-ov1"></div><div class="bc-ov2"></div><div class="bc-pat"></div>
+    <div class="bc-tag">04 / Služby</div><div class="bc-arr">↗</div>
+    <div class="bc-bgk">流</div>
+    <div class="bc-content"><div class="bc-num">四 — 04</div><span class="bc-kanji">Služby</span><div class="bc-title">Služby</div><div class="bc-sub">Web · E-shop · Branding · SEO</div></div>
+    <div class="bc-line"></div>
+  </a>
+</div>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mt"><span class="mi">Web Design <span class="ak">·</span></span>
+    <span class="mi">E-shopy <span class="ak">·</span></span>
+    <span class="mi">UI/UX Design <span class="ak">·</span></span>
+    <span class="mi">Branding <span class="ak">·</span></span>
+    <span class="mi">SEO Optimalizace <span class="ak">·</span></span>
+    <span class="mi">WordPress <span class="ak">·</span></span>
+    <span class="mi">Správa webu <span class="ak">·</span></span>
+    <span class="mi">Grafický Design <span class="ak">·</span></span>
+    <span class="mi">Web Design <span class="ak">·</span></span>
+    <span class="mi">E-shopy <span class="ak">·</span></span>
+    <span class="mi">UI/UX Design <span class="ak">·</span></span>
+    <span class="mi">Branding <span class="ak">·</span></span>
+    <span class="mi">SEO Optimalizace <span class="ak">·</span></span>
+    <span class="mi">WordPress <span class="ak">·</span></span>
+    <span class="mi">Správa webu <span class="ak">·</span></span>
+    <span class="mi">Grafický Design <span class="ak">·</span></span></div>
+</div>
+<div class="grow-line" style="max-width:100%;margin:0"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-photo">
+      <div class="about-photo-inner clip-reveal" id="about-photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1200&q=80" alt="Fuji"/>
+      </div>
+      <div class="about-photo-ov"></div>
+    </div>
+    <div class="about-body">
+      <div class="about-tag rv">O mně</div>
+      <h2 class="about-h rv d1">Web design,<br><em>co ohromí.</em></h2>
+      <p class="about-p rv d2">Jsem nadšený web designer a developer s více než <strong style="color:var(--g)">500 hodinami kódování</strong> webových stránek. Tuto stránku, kterou právě prohlížíte, jsem si vytvořil zcela sám — je to živá ukázka mého stylu a přístupu k designu. Hledám své první klienty a jsem připraven tvořit weby na úrovni, které budou vaši návštěvníci obdivovat.</p>
+      <div class="about-stats rv d3">
+        <div class="ast"><div class="n" data-count="150">0</div><div class="l">Projektů</div></div>
+        <div class="ast"><div class="n" data-count="64">0</div><div class="l">Klientů</div></div>
+        <div class="ast"><div class="n" data-count="8">0</div><div class="l">Let praxe</div></div>
+      </div>
+      <div class="rv d3" style="display:flex;gap:12px">
+        <a href="portfolio.html" class="btn-r">Ukázky práce →</a>
+        <a href="kontakt.html" class="btn-g">Kontaktujte mě</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gal-hdr">
+    <div><div class="stag sa-l">Design galerie</div><h2 class="sh split-reveal">Reference<br>&amp; Inspirace</h2></div>
+    <div class="gal-hint rv">← Přetáhni pro více →</div>
+  </div>
+  <div class="gal-track" id="gal-track">
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&h=800&q=80" alt="UI Design"/><div class="gal-ov"><div class="gal-loc">UI Design</div><div class="gal-name">Dashboard Interface</div><div class="gal-jp">SaaS · 2024</div></div></div>
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&h=800&q=80" alt="E-shop"/><div class="gal-ov"><div class="gal-loc">E-commerce</div><div class="gal-name">Módní E-shop</div><div class="gal-jp">WooCommerce · 2023</div></div></div>
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&h=800&q=80" alt="Mobile"/><div class="gal-ov"><div class="gal-loc">Responzivní</div><div class="gal-name">Mobilní Design</div><div class="gal-jp">React · 2024</div></div></div>
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&h=800&q=80" alt="Branding"/><div class="gal-ov"><div class="gal-loc">Branding</div><div class="gal-name">Vizuální Identita</div><div class="gal-jp">Logo · Grafika · 2023</div></div></div>
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1480796927426-f609979314bd?auto=format&fit=crop&w=600&h=800&q=80" alt="Web"/><div class="gal-ov"><div class="gal-loc">E-shopy</div><div class="gal-name">Firemní Prezentace</div><div class="gal-jp">WordPress · 2024</div></div></div>
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=600&h=800&q=80" alt="Workspace"/><div class="gal-ov"><div class="gal-loc">Proces</div><div class="gal-name">Design Workflow</div><div class="gal-jp">Figma · Prototyping</div></div></div>
+    <div class="gal-item scale-in"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=600&h=800&q=80" alt="Landing"/><div class="gal-ov"><div class="gal-loc">Landing Page</div><div class="gal-name">Konverzní Stránka</div><div class="gal-jp">Next.js · 2024</div></div></div>
+  </div>
+  <div class="gal-progress" style="max-width:calc(100% - 96px)"><div class="gal-progress-fill" id="gal-fill"></div></div>
+</section>
+
+<!-- DISCIPLINES -->
+<section id="disc">
+  <div class="wrap">
+    <div class="stag sa-l">Naše služby</div>
+    <h2 class="sh split-reveal">Co pro vás<br>uděláme</h2>
+    <div class="disc-grid">
+      <div class="dc rot-in"><div class="dc-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=50" alt=""/></div><div class="dc-n">一</div><span class="dc-k">🎨</span><h3 class="dc-t">E-shopy</h3><p class="dc-d">Navrhujeme weby na míru, které zaujmou na první pohled. Moderní, rychlé, responzivní — optimalizované pro výsledky.</p><div class="dc-line"></div></div>
+      <div class="dc rot-in d1"><div class="dc-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=500&q=50" alt=""/></div><div class="dc-n">二</div><span class="dc-k">🛒</span><h3 class="dc-t">E-shopy</h3><p class="dc-d">Tvoříme e-shopy, které prodávají. WooCommerce, Shopify nebo řešení na míru — vždy s důrazem na konverze.</p><div class="dc-line"></div></div>
+      <div class="dc rot-in d2"><div class="dc-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=500&q=50" alt=""/></div><div class="dc-n">三</div><span class="dc-k">📱</span><h3 class="dc-t">Motion & 3D</h3><p class="dc-d">Intuitivní rozhraní aplikací a produktů. Wireframy, prototypy, user flow a designové systémy v Figmě.</p><div class="dc-line"></div></div>
+      <div class="dc rot-in"><div class="dc-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=500&q=50" alt=""/></div><div class="dc-n">四</div><span class="dc-k">✏️</span><h3 class="dc-t">Branding</h3><p class="dc-d">Silná vizuální identita — logo, barevná paleta, typografie, brand manual. Budujeme značky, které si lidé pamatují.</p><div class="dc-line"></div></div>
+      <div class="dc rot-in d1"><div class="dc-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1480796927426-f609979314bd?auto=format&fit=crop&w=500&q=50" alt=""/></div><div class="dc-n">五</div><span class="dc-k">🔍</span><h3 class="dc-t">SEO &amp; Marketing</h3><p class="dc-d">Optimalizujeme weby pro vyhledávače a nastavujeme výkonnostní kampaně. Více návštěvníků, více zákazníků.</p><div class="dc-line"></div></div>
+      <div class="dc rot-in d2"><div class="dc-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=50" alt=""/></div><div class="dc-n">六</div><span class="dc-k">⚙️</span><h3 class="dc-t">Správa webu</h3><p class="dc-d">Staráme se o váš web průběžně — aktualizace, zálohy, bezpečnost, obsah. Vy řešte byznys, my web.</p><div class="dc-line"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section id="quote">
+  <div class="q-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1600&q=60" alt="Fuji"/><div class="q-ov"></div><div class="q-pat"></div></div>
+  <div class="wrap q-inner" style="text-align:center">
+    <p class="q-jp rv">O designu</p>
+    <p class="q-main rv d1">"Design není jen to, jak věci <em>vypadají</em>.<br>Design je o tom, jak věci <em>fungují</em>."</p>
+    <p class="q-attr rv d2">— Steve Jobs</p>
+    <div class="grow-line" style="max-width:520px;margin-top:44px"></div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="wrap">
+    <div class="stag sa-l">Naše práce</div>
+    <h2 class="sh split-reveal">Vybrané projekty</h2>
+    <div class="work-bento">
+      <div class="wc w1 rv"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1400&q=80" alt=""/></div><div class="wov"><div class="wtag">Brand · Identity · Web</div><div class="wtitle">Murasaki — Luxury Fashion House</div></div><div class="w-jpn">01</div><div class="warr">↗</div></div>
+      <div class="wc w2 rv d1"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=900&q=80" alt=""/></div><div class="wov"><div class="wtag">Product · UX</div><div class="wtitle">Tōkyō Analytics</div></div><div class="w-jpn">02</div><div class="warr">↗</div></div>
+      <div class="wc w3 rv"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=900&q=80" alt=""/></div><div class="wov"><div class="wtag">3D · Campaign</div><div class="wtitle">LUKA Boutique</div></div><div class="w-jpn">03</div><div class="warr">↗</div></div>
+      <div class="wc w4 rv d1"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80" alt=""/></div><div class="wov"><div class="wtag">Motion · Brand</div><div class="wtitle">Sakura Wellness</div></div><div class="w-jpn">04</div><div class="warr">↗</div></div>
+      <div class="wc w5 rv d2"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1480796927426-f609979314bd?auto=format&fit=crop&w=900&q=80" alt=""/></div><div class="wov"><div class="wtag">Web · Strategy</div><div class="wtitle">Inari Heritage</div></div><div class="w-jpn">05</div><div class="warr">↗</div></div>
+      <div class="wc w6 rv"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80" alt=""/></div><div class="wov"><div class="wtag">Web · SEO · Obsah</div><div class="wtitle">Advokátní kancelář Novák &amp; partneři</div></div><div class="w-jpn">06</div><div class="warr">↗</div></div>
+      <div class="wc w7 rv d1"><div class="wphoto"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1200&q=80" alt=""/></div><div class="wov"><div class="wtag">E-shop · Next.js · B2B</div><div class="wtitle">GastroShop — Vybavení restaurací</div></div><div class="w-jpn">07</div><div class="warr">↗</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════ HORIZONTAL STICKY SCROLL ══════════ -->
+<section id="horiz-scroll">
+  <div class="hs-sticky" id="hs-sticky">
+    <!-- Huge BG word -->
+    <div class="hs-bg-word" id="hs-bg-word" style="font-size:38vw;color:rgba(99,102,241,.03);top:50%;left:-5%;transform:translateY(-50%)">FORMA</div>
+
+    <!-- Header -->
+    <div class="hs-hdr">
+      <div>
+        <div class="hs-tag">Showcase</div>
+        <h2 class="hs-h">Nejlepší<br><em>projekty</em></h2>
+      </div>
+      <div style="text-align:right">
+        <div class="hs-counter" id="hs-counter">01</div>
+        <div class="hs-scroll-hint">Scroll dolů pro další<span id="hs-pct">0 %</span></div>
+      </div>
+    </div>
+
+    <!-- Scrolling cards -->
+    <div class="hs-track" id="hs-track">
+      <div class="hs-card"><img class="hs-card-img" src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=960&q=80" alt=""/><div class="hs-ov"></div><div class="hs-badge">Vlastní projekt</div><div class="hs-body"><div class="hs-num">01 / 05</div><div class="hs-title">FORMA Studio — Portfolio</div><div class="hs-sub">Web Design · Development · 2024</div></div></div>
+      <div class="hs-card"><img class="hs-card-img" src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=960&q=80" alt=""/><div class="hs-ov"></div><div class="hs-badge">Restaurace</div><div class="hs-body"><div class="hs-num">02 / 05</div><div class="hs-title">Kavárna Staré Město</div><div class="hs-sub">UI/UX · WordPress · 2024</div></div></div>
+      <div class="hs-card"><img class="hs-card-img" src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=960&q=80" alt=""/><div class="hs-ov"></div><div class="hs-badge">SaaS</div><div class="hs-body"><div class="hs-num">03 / 05</div><div class="hs-title">TechStart App</div><div class="hs-sub">React · Next.js · TypeScript · 2024</div></div></div>
+      <div class="hs-card"><img class="hs-card-img" src="https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=960&q=80" alt=""/><div class="hs-ov"></div><div class="hs-badge">Fashion</div><div class="hs-body"><div class="hs-num">04 / 05</div><div class="hs-title">Módní E-shop LUKA</div><div class="hs-sub">WooCommerce · Branding · 2023</div></div></div>
+      <div class="hs-card"><img class="hs-card-img" src="https://images.unsplash.com/photo-1480796927426-f609979314bd?auto=format&fit=crop&w=960&q=80" alt=""/><div class="hs-ov"></div><div class="hs-badge">Corporate</div><div class="hs-body"><div class="hs-num">05 / 05</div><div class="hs-title">Inari Heritage — Firemní web</div><div class="hs-sub">Branding · Web · SEO · 2023</div></div></div>
+    </div>
+
+    <!-- Bottom progress line -->
+    <div class="hs-prog" style="margin:20px 0 0"><div class="hs-prog-fill" id="hs-prog-fill"></div></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="theway">
+  <div class="wrap">
+    <div class="stag sa-l">Jak pracujeme</div>
+    <h2 class="sh split-reveal">Náš postup</h2>
+    <div class="tw-grid">
+      <div class="tw-l">
+        <div class="tw-step rv"><div class="ts-num">Krok 01</div><div class="ts-kanji">💬</div><div class="ts-title">Konzultace</div><p class="ts-desc">Začínáme bezplatnou konzultací — poznáme vaše cíle a vizi. Žádné závazky, jen upřímný rozhovor o vašem projektu.</p></div>
+        <div class="tw-step rv d1"><div class="ts-num">Krok 03</div><div class="ts-kanji">🖥️</div><div class="ts-title">Vývoj</div><p class="ts-desc">Design přeměníme v plně funkční web. Kódujeme čistě s důrazem na výkon. Průběžně vás informujeme o postupu.</p></div>
+        <div class="tw-step rv d2"><div class="ts-num">Krok 05</div><div class="ts-kanji">🚀</div><div class="ts-title">Spuštění</div><p class="ts-desc">Web spustíme, nastavíme analytiku a sledujeme výkon. Jsme tu pro vás i po spuštění — průběžná podpora.</p></div>
+      </div>
+      <div class="tw-spine" id="tw-spine"></div>
+      <div class="tw-r">
+        <div class="tw-step rv" style="margin-top:80px"><div class="ts-num">Krok 02</div><div class="ts-kanji">🎨</div><div class="ts-title">Návrh v Figmě</div><p class="ts-desc">Vytvoříme wireframy a pixel-perfect vizuální design. Uvidíte přesně, jak bude váš web vypadat, ještě před vývojem.</p></div>
+        <div class="tw-step rv d1"><div class="ts-num">Krok 04</div><div class="ts-kanji">✅</div><div class="ts-title">Testování</div><p class="ts-desc">Testujeme na všech zařízeních a prohlížečích. Kontrolujeme rychlost (Core Web Vitals), SEO základy a UX.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1600&q=60" alt=""/><div class="stats-bg-ov"></div></div>
+  <div class="wrap">
+    <div class="sg">
+      <div class="si rv"><div class="si-ring"><svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle class="ring-fill" cx="50" cy="50" r="45" data-pct="95"/></svg><div class="si-num" data-count="150">0</div></div><div class="sl">Projektů dokončeno</div><span class="si-jp">a stále přibývá</span></div>
+      <div class="si rv d1"><div class="si-ring"><svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle class="ring-fill" cx="50" cy="50" r="45" data-pct="85"/></svg><div class="si-num" data-count="64">0</div></div><div class="sl">Spokojených klientů</div><span class="si-jp">97 % doporučuje dál</span></div>
+      <div class="si rv d2"><div class="si-ring"><svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle class="ring-fill" cx="50" cy="50" r="45" data-pct="70"/></svg><div class="si-num" data-count="8">0</div></div><div class="sl">Let zkušeností</div><span class="si-jp">v oboru</span></div>
+      <div class="si rv d3"><div class="si-ring"><svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle class="ring-fill" cx="50" cy="50" r="45" data-pct="90"/></svg><div class="si-num" data-count="100">0</div></div><div class="sl">% Spokojenost</div><span class="si-jp">garancí</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<section id="clients">
+  <div class="wrap">
+    <p class="cl-title rv">Důvěřují nám</p>
+    <div class="cl-grid rv d1">
+      <div class="cl-item"><span class="cl-name">Kavárna Staré Město</span></div>
+      <div class="cl-item"><span class="cl-name">TechStart s.r.o.</span></div>
+      <div class="cl-item"><span class="cl-name">LUKA Boutique</span></div>
+      <div class="cl-item"><span class="cl-name">FitLife App</span></div>
+      <div class="cl-item"><span class="cl-name">RK Morava</span></div>
+      <div class="cl-item"><span class="cl-name">AK Novák &amp; Partneři</span></div>
+      <div class="cl-item"><span class="cl-name">GastroShop CZ</span></div>
+      <div class="cl-item"><span class="cl-name">Studio Brno</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="ct-bg"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1480796927426-f609979314bd?auto=format&fit=crop&w=1600&q=70" alt="Garden"/><div class="ct-ov"></div></div>
+  <div class="wrap ct-inner">
+    <span class="ct-tag rv">Kontaktujte nás</span>
+    <div class="seal rv">剣</div>
+    <h2 class="ct-h rv">Začněme<br><em>spolupráci.</em></h2>
+    <a href="mailto:ahoj@forma-studio.cz" class="ct-email rv">ahoj@forma-studio.cz</a>
+    <div class="ct-btns rv"><a href="mailto:ahoj@forma-studio.cz" class="btn-r">Odeslat poptávku →</a><a href="portfolio.html" class="btn-g">Prohlédnout portfolio</a></div>
+    <div class="ct-socials rv d1">
+      <a href="#" class="ct-soc">Instagram</a><a href="#" class="ct-soc">LinkedIn</a>
+      <a href="#" class="ct-soc">Instagram</a><a href="#" class="ct-soc">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fi">
+    <div class="fl"><span class="fl-jp">剣舞</span><span class="fl-en">FORMA</span></div>
+    <div class="fc">© 2024 FORMA Studio, Praha · IČ: 123 45 678</div>
+    <ul class="flinks"><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Instagram</a></li></ul>
+  </div>
+</footer>
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script>
+/* ══════════════════════════════════
+   LENIS SMOOTH SCROLL
+══════════════════════════════════ */
+const lenis = new Lenis({
+  lerp: 0.07,
+  wheelMultiplier: 0.88,
+  touchMultiplier: 1.8,
+  smoothTouch: false,
+  normalizeWheel: true,
+});
+let lenisScroll = 0, lenisProgress = 0;
+lenis.on('scroll', e => { lenisScroll = e.scroll; lenisProgress = e.progress; });
+
+/* ══════════════════════════════════
+   SAKURA (global fixed bg)
+══════════════════════════════════ */
+const sc=document.getElementById('sakura-cv'),sctx=sc.getContext('2d');
+let sW,sH;
+function srsz(){sW=sc.width=innerWidth;sH=sc.height=innerHeight}
+srsz();window.addEventListener('resize',srsz);
+class Petal{
+  constructor(){this.reset(true)}
+  reset(init){
+    this.x=Math.random()*sW;this.y=init?Math.random()*sH:-20;
+    this.sz=Math.random()*9+4;this.vx=(Math.random()-.5)*.9;this.vy=Math.random()*.7+.22;
+    this.rot=Math.random()*Math.PI*2;this.vrot=(Math.random()-.5)*.024;
+    this.alpha=Math.random()*.26+.14;
+    this.sw=Math.random()*Math.PI*2;this.ss=Math.random()*.013+.006;this.sa=Math.random()*1.1+.35;
+    this.h=Math.random()*20+338;
+  }
+  update(){
+    this.sw+=this.ss;this.x+=this.vx+Math.sin(this.sw)*this.sa;
+    this.y+=this.vy;this.rot+=this.vrot;
+    if(this.y>sH+20||this.x<-30||this.x>sW+30)this.reset(false);
+  }
+  draw(){
+    sctx.save();sctx.translate(this.x,this.y);sctx.rotate(this.rot);sctx.globalAlpha=this.alpha;
+    for(let i=0;i<5;i++){
+      sctx.save();sctx.rotate(i/5*Math.PI*2);
+      sctx.beginPath();sctx.moveTo(0,0);
+      sctx.bezierCurveTo(this.sz*.22,-this.sz*.18,this.sz*.38,-this.sz*.68,0,-this.sz);
+      sctx.bezierCurveTo(-this.sz*.38,-this.sz*.68,-this.sz*.22,-this.sz*.18,0,0);
+      const g=sctx.createRadialGradient(0,-this.sz*.5,0,0,-this.sz*.5,this.sz*.85);
+      g.addColorStop(0,`hsla(${this.h},75%,90%,1)`);g.addColorStop(1,`hsla(${this.h},55%,82%,0.2)`);
+      sctx.fillStyle=g;sctx.fill();sctx.restore();
+    }
+    sctx.restore();
+  }
+}
+const petals=Array.from({length:75},()=>new Petal());
+(function drawP(){sctx.clearRect(0,0,sW,sH);petals.forEach(p=>{p.update();p.draw();});requestAnimationFrame(drawP);})();
+
+/* ══════════════════════════════════
+   MOON CANVAS (inside intro)
+══════════════════════════════════ */
+const mc=document.getElementById('moon-cv-intro'),mctx=mc.getContext('2d');
+let mW,mH,mt=0;
+function mrsz(){
+  const is=document.getElementById('intro-section');
+  mW=mc.width=is.offsetWidth;mH=mc.height=is.offsetHeight;
+}
+mrsz();window.addEventListener('resize',mrsz);
+function drawMoon(){
+  mt+=.0025;mctx.clearRect(0,0,mW,mH);
+  const mx=mW*.74,my=mH*.22,mr=Math.min(mW,mH)*.13;
+  for(let i=3;i>=1;i--){
+    const g=mctx.createRadialGradient(mx,my,mr*.7,mx,my,mr*(1.6+i*.7));
+    g.addColorStop(0,`rgba(110,0,0,${.07/i})`);g.addColorStop(1,'rgba(0,0,0,0)');
+    mctx.beginPath();mctx.arc(mx,my,mr*(1.6+i*.7),0,Math.PI*2);mctx.fillStyle=g;mctx.fill();
+  }
+  const mg=mctx.createRadialGradient(mx-mr*.28,my-mr*.28,0,mx,my,mr);
+  mg.addColorStop(0,'rgba(155,20,20,0.78)');mg.addColorStop(.55,'rgba(100,0,0,0.7)');mg.addColorStop(1,'rgba(50,0,0,0.52)');
+  mctx.beginPath();mctx.arc(mx,my,mr,0,Math.PI*2);mctx.fillStyle=mg;mctx.fill();
+  [[.3,.18,.1],[-.22,.32,.07],[.08,-.28,.055],[-.32,-.12,.09]].forEach(([ox,oy,rs])=>{
+    mctx.beginPath();mctx.arc(mx+ox*mr,my+oy*mr,rs*mr,0,Math.PI*2);mctx.fillStyle='rgba(65,0,0,0.22)';mctx.fill();
+  });
+  for(let i=0;i<5;i++){
+    const cx2=((mt*15*(i%2?-1:1)+i*360)%(mW+250))-125;
+    const cy2=mH*.18+Math.sin(mt+i*1.3)*mH*.05+i*mH*.035;
+    const cw=160+i*65,ch=30+i*16;
+    const cg=mctx.createRadialGradient(cx2,cy2,0,cx2,cy2,cw*.5);
+    cg.addColorStop(0,`rgba(4,2,6,${.4+i*.04})`);cg.addColorStop(.6,'rgba(4,2,6,.14)');cg.addColorStop(1,'rgba(4,2,6,0)');
+    mctx.beginPath();mctx.ellipse(cx2,cy2,cw*.5,ch*.5,0,0,Math.PI*2);mctx.fillStyle=cg;mctx.fill();
+  }
+  requestAnimationFrame(drawMoon);
+}
+drawMoon();
+
+/* ══════════════════════════════════
+   INTRO ANIMATIONS SEQUENCE
+══════════════════════════════════ */
+// 1. Torii draws at 0.5s
+setTimeout(()=>{
+  document.querySelectorAll('.t-stroke').forEach((el,i)=>{
+    const len=800;
+    el.style.strokeDasharray=len;el.style.strokeDashoffset=len;
+    setTimeout(()=>{el.style.transition='stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)';el.style.strokeDashoffset='0';},i*280);
+  });
+},500);
+
+// 2. Red line extends at 3.2s
+setTimeout(()=>{document.getElementById('is-redline').style.width='260px';},3200);
+
+// 3. KENBU chars appear at 3.3s
+const chars=[...document.querySelectorAll('.is-ch')];
+chars.forEach((c,i)=>setTimeout(()=>c.classList.add('show'),3300+i*130));
+
+/* ══════════════════════════════════
+   ENTER BUTTON → SWORD SLASH EXIT
+══════════════════════════════════ */
+let entered=false;
+
+function doEnter(){
+  if(entered)return;
+  entered=true;
+  const sec=document.getElementById('intro-section');
+  const slashT=document.getElementById('slash-t');
+  const slashB=document.getElementById('slash-b');
+  const slashL=document.getElementById('slash-line');
+  const bento=document.getElementById('bento');
+
+  // 1. Slash line sweeps across
+  slashL.style.opacity='1';
+  slashL.style.transformOrigin='left center';
+  slashL.style.animation='slashAcross .35s cubic-bezier(.4,0,.2,1) forwards';
+
+  setTimeout(()=>{
+    // 2. Halves fly IN from top/bottom to cover section
+    slashT.style.transform='translateY(0)';
+    slashB.style.transform='translateY(0)';
+  },200);
+
+  setTimeout(()=>{
+    // 3. Flash the background dark
+    slashT.style.background='#000';
+    slashB.style.background='#000';
+  },400);
+
+  setTimeout(()=>{
+    // 4. Halves fly OUT — reveal bento below
+    slashT.style.transition='transform .95s cubic-bezier(.76,0,.24,1)';
+    slashB.style.transition='transform .95s cubic-bezier(.76,0,.24,1) .05s';
+    slashT.style.transform='translateY(-102%)';
+    slashB.style.transform='translateY(102%)';
+    // scroll down to bento via Lenis
+    setTimeout(()=>{
+      lenis.scrollTo(bento,{duration:1.4,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+    },400);
+  },700);
+}
+
+document.getElementById('enter-btn').addEventListener('click',doEnter);
+
+// Auto-enter after 9s if user hasn't clicked
+setTimeout(()=>{if(!entered)doEnter();},9000);
+
+
+/* ══════════════════════════════════
+   NAV + PROGRESS + DOT NAV
+══════════════════════════════════ */
+const pgEl=document.getElementById('pg');
+const secs=['intro-section','bento','about','gallery','disc','work','horiz-scroll','contact'];
+const dots=[...document.querySelectorAll('.dn-dot')];
+const navEl=document.getElementById('nav');
+dots.forEach((d,i)=>{
+  d.addEventListener('click',()=>{
+    const el=document.getElementById(secs[i]);
+    if(el)lenis.scrollTo(el,{duration:1.6,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+  });
+});
+
+/* ══════════════════════════════════
+   MOUSE TRACKING
+══════════════════════════════════ */
+let mPx=0,mPy=0,tPx=0,tPy=0;
+document.addEventListener('mousemove',e=>{
+  mPx=(e.clientX/innerWidth-.5)*20;
+  mPy=(e.clientY/innerHeight-.5)*12;
+},{passive:true});
+
+/* ══════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════ */
+const obs=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+},{threshold:.07,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.rv,.clip-reveal').forEach(el=>obs.observe(el));
+
+/* ══════════════════════════════════
+   SPLIT TEXT REVEAL — word by word
+══════════════════════════════════ */
+(function(){
+  let idx=0;
+  document.querySelectorAll('.split-reveal').forEach(el=>{
+    // Split by <br> first, then by words
+    const lines=el.innerHTML.split(/<br\s*\/?>/i);
+    el.innerHTML=lines.map(line=>{
+      return line.trim().split(/\s+/).filter(Boolean).map(w=>{
+        const d=(idx++)*0.085;
+        return `<span class="word"><span class="wi" style="transition-delay:${d}s">${w}</span></span>`;
+      }).join(' ');
+    }).join('<br>');
+    el.classList.add('ready');
+  });
+})();
+
+/* Observer for extra animation classes */
+const obsX=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obsX.unobserve(e.target);}});
+},{threshold:.06,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.sa-l,.sa-r,.scale-in,.split-reveal,.grow-line,.rot-in').forEach(el=>obsX.observe(el));
+
+
+/* ══════════════════════════════════
+   COUNTERS
+══════════════════════════════════ */
+const co=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const tgt=+e.target.dataset.count,t0=Date.now(),dur=2100;
+    (function go(){const p=Math.min((Date.now()-t0)/dur,1);e.target.textContent=Math.floor((1-Math.pow(1-p,4))*tgt)+'+';if(p<1)requestAnimationFrame(go);})();
+    co.unobserve(e.target);
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+
+/* ══════════════════════════════════
+   RING FILL
+══════════════════════════════════ */
+const ro=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const pct=+e.target.dataset.pct,circ=283,offset=circ-(pct/100*circ);
+    setTimeout(()=>{e.target.style.strokeDashoffset=offset;},200);
+    ro.unobserve(e.target);
+  });
+},{threshold:.5});
+document.querySelectorAll('.ring-fill').forEach(el=>ro.observe(el));
+
+/* ══════════════════════════════════
+   GALLERY DRAG WITH MOMENTUM
+══════════════════════════════════ */
+const track=document.getElementById('gal-track');
+let isDown=false,startX=0,sl=0,vel=0,prevX=0,momentumId;
+
+track.addEventListener('mousedown',e=>{
+  isDown=true;vel=0;
+  cancelAnimationFrame(momentumId);
+  startX=e.pageX-track.offsetLeft;sl=track.scrollLeft;prevX=e.pageX;
+  track.classList.add('dragging');
+  lenis.stop();
+},{passive:true});
+
+document.addEventListener('mouseup',()=>{
+  if(!isDown)return;
+  isDown=false;track.classList.remove('dragging');
+  lenis.start();
+  // momentum glide
+  (function glide(){
+    if(Math.abs(vel)<0.4)return;
+    track.scrollLeft+=vel;vel*=0.88;
+    momentumId=requestAnimationFrame(glide);
+  })();
+});
+
+document.addEventListener('mousemove',e=>{
+  if(!isDown)return;
+  e.preventDefault();
+  const x=e.pageX-track.offsetLeft;
+  const dx=x-startX;
+  vel=(e.pageX-prevX)*-1.6;
+  prevX=e.pageX;
+  track.scrollLeft=sl-dx*1.6;
+});
+
+/* ══════════════════════════════════
+   3D TILT — lerped for silky smooth feel
+══════════════════════════════════ */
+document.querySelectorAll('.bc,.dc,.wc').forEach(card=>{
+  let rx=0,ry=0,trx=0,try_=0,tiltRaf;
+  const f=card.classList.contains('bc-work')?4:6;
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    trx=(e.clientY-r.top)/r.height-.5;
+    try_=(e.clientX-r.left)/r.width-.5;
+  },{passive:true});
+  card.addEventListener('mouseenter',()=>{
+    cancelAnimationFrame(tiltRaf);
+    (function tiltLoop(){
+      rx+=(trx-rx)*.12;ry+=(try_-ry)*.12;
+      card.style.transform=`perspective(1100px) rotateX(${-rx*f*2}deg) rotateY(${ry*f*2}deg)`;
+      if(card.matches(':hover'))tiltRaf=requestAnimationFrame(tiltLoop);
+    })();
+  });
+  card.addEventListener('mouseleave',()=>{
+    cancelAnimationFrame(tiltRaf);
+    (function resetLoop(){
+      rx+=(0-rx)*.1;ry+=(0-ry)*.1;
+      card.style.transform=`perspective(1100px) rotateX(${-rx*f*2}deg) rotateY(${ry*f*2}deg)`;
+      if(Math.abs(rx)>.01||Math.abs(ry)>.01)requestAnimationFrame(resetLoop);
+      else card.style.transform='';
+    })();
+  });
+});
+
+/* ══════════════════════════════════
+   MAGNETIC BUTTONS — lerped
+══════════════════════════════════ */
+document.querySelectorAll('.btn-r,.btn-g,.ncta,.is-enter').forEach(b=>{
+  let bx=0,by=0,tbx=0,tby=0,magRaf;
+  b.addEventListener('mousemove',e=>{
+    const r=b.getBoundingClientRect();
+    tbx=(e.clientX-r.left-r.width/2)*.3;
+    tby=(e.clientY-r.top-r.height/2)*.3;
+  },{passive:true});
+  b.addEventListener('mouseenter',()=>{
+    cancelAnimationFrame(magRaf);
+    (function mag(){
+      bx+=(tbx-bx)*.15;by+=(tby-by)*.15;
+      b.style.transform=`translate3d(${bx}px,${by}px,0)`;
+      if(b.matches(':hover'))magRaf=requestAnimationFrame(mag);
+    })();
+  });
+  b.addEventListener('mouseleave',()=>{
+    cancelAnimationFrame(magRaf);
+    (function reset(){
+      bx+=(0-bx)*.12;by+=(0-by)*.12;
+      b.style.transform=`translate3d(${bx}px,${by}px,0)`;
+      if(Math.abs(bx)>.1||Math.abs(by)>.1)requestAnimationFrame(reset);
+      else b.style.transform='';
+    })();
+  });
+});
+
+/* ══════════════════════════════════
+   KANJI FLOAT + SCRAMBLE
+══════════════════════════════════ */
+document.querySelectorAll('.dc-k').forEach((k,i)=>{let t=i*1.4;(function fl(){t+=.035;k.style.transform=`translateY(${Math.sin(t)*5}px)`;requestAnimationFrame(fl);})();});
+const CHR='ABCDEFGHIJKLMNOPQRSTUVWXYZ武士道剣形心術策技';
+document.querySelectorAll('.dc-t').forEach(el=>{
+  const orig=el.textContent;let raf;
+  el.closest('.dc').addEventListener('mouseenter',()=>{
+    cancelAnimationFrame(raf);let step=0;
+    (function go(){el.textContent=[...orig].map((c,i)=>{if(i<step)return orig[i];if(c===' ')return ' ';return CHR[Math.floor(Math.random()*CHR.length)];}).join('');step+=.85;if(step<orig.length)raf=requestAnimationFrame(go);else el.textContent=orig;})();
+  });
+});
+
+/* ══════════════════════════════════
+   UNIFIED RAF TICK — single loop for everything
+══════════════════════════════════ */
+const isBg=document.getElementById('is-bg');
+const isTorii=document.getElementById('is-torii');
+const apInner=document.getElementById('about-photo');
+const wPhotos=[...document.querySelectorAll('.wphoto')];
+const bcPhotos=[...document.querySelectorAll('.bc-photo')];
+
+const mcEl=document.getElementById('main-content');
+let lastScrollY=0,skewTarget=0,skewCur=0;
+function tick(time){
+  lenis.raf(time);
+
+  /* Mouse lerp */
+  tPx+=(mPx-tPx)*.06;
+  tPy+=(mPy-tPy)*.06;
+
+  /* Intro BG + torii mouse parallax */
+  if(isBg)isBg.style.transform=`translate3d(${tPx}px,${tPy}px,0)`;
+  if(isTorii)isTorii.style.transform=`translateX(-50%) translate3d(${tPx*.3}px,${tPy*.5}px,0)`;
+  bcPhotos.forEach(ph=>{ph.style.transform=`translate3d(${tPx*.5}px,${tPy*.5}px,0)`;});
+
+  /* Scroll parallax — about photo */
+  if(apInner){
+    const par=apInner.closest('.about-photo');
+    if(par){
+      const r=par.getBoundingClientRect();
+      if(r.bottom>0&&r.top<innerHeight){
+        const p=(r.top-innerHeight*.5)*0.09;
+        apInner.style.transform=`translate3d(0,${p}px,0)`;
+      }
+    }
+  }
+
+  /* Scroll parallax — work photos */
+  wPhotos.forEach(wp=>{
+    const r=wp.closest('.wc').getBoundingClientRect();
+    if(r.bottom<0||r.top>innerHeight)return;
+    const p=(r.top/innerHeight-.5)*-28;
+    wp.style.transform=`translate3d(0,${p}px,0)`;
+  });
+
+  /* Progress bar */
+  pgEl.style.width=(lenisProgress*100)+'%';
+
+
+  /* ── Horizontal sticky scroll ── */
+  const _hsSec=document.getElementById('horiz-scroll');
+  const _hsTrack=document.getElementById('hs-track');
+  if(_hsSec&&_hsTrack){
+    const _r=_hsSec.getBoundingClientRect();
+    const _p=Math.max(0,Math.min(1,-_r.top/(_r.height-innerHeight)));
+    const _mx=_hsTrack.scrollWidth-innerWidth+128;
+    _hsTrack.style.transform=`translate3d(${-_p*_mx}px,0,0)`;
+    const _pf=document.getElementById('hs-prog-fill');
+    if(_pf)_pf.style.width=(_p*100)+'%';
+    const _pc=document.getElementById('hs-pct');
+    if(_pc)_pc.textContent=Math.round(_p*100)+' %';
+    const _cn=document.getElementById('hs-counter');
+    if(_cn)_cn.textContent=String(Math.min(5,Math.ceil(_p*5)||1)).padStart(2,'0');
+    // BG word parallax counter-scroll
+    const _bw=document.getElementById('hs-bg-word');
+    if(_bw)_bw.style.transform=`translateY(-50%) translateX(${_p*-320}px)`;
+    // Card scale based on proximity to center
+    [..._hsTrack.querySelectorAll('.hs-card')].forEach(card=>{
+      const cr=card.getBoundingClientRect();
+      const dist=Math.abs((cr.left+cr.width/2)-innerWidth/2);
+      const sc=Math.max(0.82,1-dist/(innerWidth*1.4));
+      const br=0.55+sc*0.45;
+      card.style.transform=`scale(${sc})`;
+      card.style.filter=`brightness(${br})`;
+    });
+  }
+
+  /* Scroll velocity skew */
+  const rawV=lenisScroll-lastScrollY;lastScrollY=lenisScroll;
+  skewTarget+=(rawV*0.075-skewTarget)*.12;
+  skewCur+=((-skewTarget)-skewCur)*.065;
+  const sk=Math.max(-3.8,Math.min(3.8,skewCur));
+  if(mcEl)mcEl.style.transform=`skewY(${sk}deg)`;
+
+  /* Nav */
+  navEl.classList.toggle('sc',lenisScroll>60);
+
+  /* Dot nav */
+  let active=0;
+  secs.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const top=el.getBoundingClientRect().top;
+    if(top<=innerHeight*.5)active=i;
+  });
+  dots.forEach((d,i)=>d.classList.toggle('active',i===active));
+
+  /* Gallery progress */
+  const gt=document.getElementById('gal-track');
+  if(gt){
+    const max=gt.scrollWidth-gt.clientWidth;
+    if(max>0)document.getElementById('gal-fill').style.width=(gt.scrollLeft/max*100)+'%';
+  }
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ══════════════════════════════════
+   SPINE PULSE
+══════════════════════════════════ */
+const spine=document.getElementById('tw-spine');
+if(spine){let sp=0;new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;(function pulse(){sp+=.05;spine.style.boxShadow=`0 0 ${8+Math.sin(sp)*7}px rgba(139,0,0,${.3+Math.sin(sp)*.28})`;requestAnimationFrame(pulse);})();},{threshold:.3}).observe(spine);}
+
+/* ══════════════════════════════════
+   SMOOTH SCROLL via Lenis
+══════════════════════════════════ */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){
+      e.preventDefault();
+      lenis.scrollTo(t,{duration:1.6,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+    }
+  });
+});
+</script>
+</body>
+</html>
